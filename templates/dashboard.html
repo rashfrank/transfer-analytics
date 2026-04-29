@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Виджеты -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-dark h-100 shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="me-3"><i class="fa-solid fa-right-left fa-3x"></i></div>
+                <div>
+                    <h5 class="card-title mb-0">Всего трансферов</h5>
+                    <h2 class="display-6 fw-bold mb-0">{{ total_transfers }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success h-100 shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="me-3"><i class="fa-solid fa-euro-sign fa-3x"></i></div>
+                <div>
+                    <h5 class="card-title mb-0">Общая сумма</h5>
+                    <h2 class="display-6 fw-bold mb-0">{{ total_spent }} млн €</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-warning h-100 shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="me-3"><i class="fa-solid fa-star fa-3x"></i></div>
+                <div>
+                    <h5 class="card-title mb-0">Топ трансфер</h5>
+                    {% if top_player %}
+                    <p class="mb-0 fw-bold">{{ top_player.player.name }}</p>
+                    <p class="mb-0">{{ top_player.fee }} млн €</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Line Chart -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fa-solid fa-chart-line me-2"></i>Динамика трансферов по месяцам (млн €)</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="lineChart" height="80"></canvas>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Bar Chart -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fa-solid fa-chart-bar me-2"></i>Средняя стоимость по позициям</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Pie Chart -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fa-solid fa-chart-pie me-2"></i>Топ-5 лиг по трансферам</h5>
+            </div>
+            <div class="card-body d-flex justify-content-center">
+                <canvas id="pieChart" style="max-width:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Scatter Plot -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fa-solid fa-circle-dot me-2"></i>Возраст vs Стоимость</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Histogram -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fa-solid fa-chart-column me-2"></i>Распределение по стоимости</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="histChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Line Chart
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: {{ line_labels|safe }},
+            datasets: [{
+                label: 'Сумма трансферов (млн €)',
+                data: {{ line_data|safe }},
+                borderColor: '#212529',
+                backgroundColor: 'rgba(33,37,41,0.1)',
+                borderWidth: 2, fill: true, tension: 0.4
+            }]
+        }
+    });
+
+    // Bar Chart
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ bar_labels|safe }},
+            datasets: [{
+                label: 'Средняя стоимость (млн €)',
+                data: {{ bar_data|safe }},
+                backgroundColor: ['#198754','#0d6efd','#ffc107','#dc3545'],
+            }]
+        }
+    });
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ pie_labels|safe }},
+            datasets: [{
+                data: {{ pie_data|safe }},
+                backgroundColor: ['#0d6efd','#198754','#ffc107','#dc3545','#6f42c1'],
+            }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Scatter Plot
+    new Chart(document.getElementById('scatterChart'), {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Возраст vs Стоимость',
+                data: {{ scatter_data|safe }},
+                backgroundColor: 'rgba(13,110,253,0.5)',
+            }]
+        },
+        options: {
+            scales: {
+                x: { title: { display: true, text: 'Возраст' } },
+                y: { title: { display: true, text: 'Стоимость (млн €)' } }
+            }
+        }
+    });
+
+    // Histogram
+    new Chart(document.getElementById('histChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ hist_labels|safe }},
+            datasets: [{
+                label: 'Количество игроков',
+                data: {{ hist_data|safe }},
+                backgroundColor: '#6f42c1',
+            }]
+        },
+        options: { scales: { x: { title: { display: true, text: 'Стоимость (млн €)' } } } }
+    });
+
+});
+</script>
+{% endblock %}
